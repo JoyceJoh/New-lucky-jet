@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Advanced Lucky Jet Predictor</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: url('https://1play.gamedev-tech.cc/lucky/vgs/assets/bg.jpg');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .main-display-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 50%; /* move slightly higher */
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+    .loading-img {
+      width: 185px;
+      height: 185px;
+      object-fit: contain;
+      z-index: 1;
+    }
+    .coefficient-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 5.5em;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      z-index: 10;
+      display: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.7);
+      animation: showPrediction 0.6s ease-out forwards;
+      text-align: center;
+      width: 100%;
+    }
+    @keyframes showPrediction {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.7);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+    .logo {
+      position: absolute;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 45px;
+      z-index: 3;
+    }
+    .photo-container {
+      position: fixed;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: vaEtVient 2s infinite alternate;
+      z-index: 3;
+    }
+    @keyframes vaEtVient {
+      0% { transform: translateX(-50%) translateY(0px); }
+      100% { transform: translateX(-50%) translateY(10px); }
+    }
+    .photo {
+      width: 80px;
+      height: 80px;
+    }
+    .gif {
+      position: absolute;
+      bottom: -27px;
+      left: -52px;
+      width: 50px;
+      height: 70px;
+      transform: rotate(250deg);
+    }
+    .button-container {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      z-index: 3;
+    }
+    .fetch-button {
+      padding: 15px 40px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 2px solid #ffffff33;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1.5em;
+      font-weight: bold;
+      text-align: center;
+      cursor: none;
+      transition: all 0.4s ease;
+      box-shadow: 0 8px 24px rgba(255, 255, 255, 0.05);
+      text-shadow: 0 0 5px #ffffff99;
+    }
+    .fetch-button:hover {
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 30px #8a2be2, 0 0 10px #ffffffaa;
+      transform: scale(1.05);
+    }
+    .fetch-button:active {
+      transform: scale(0.97);
+      box-shadow: 0 0 10px #8a2be2;
+    }
+    .volume-button {
+      padding: 12px 10px;
+      border: none;
+      border-radius: 12px;
+      width: 100%;
+      height: 70px;
+      font-size: 1.6em;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid #ffffff33;
+      color: white;
+      cursor: none;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s, background 0.3s;
+    }
+    .volume-button:hover {
+      transform: scale(1.1);
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .cloud-strip {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 300%;
+      height: 100px;
+      display: flex;
+      z-index: 1;
+      animation: moveClouds 60s linear infinite;
+    }
+    .cloud-strip img {
+      width: 33.33%;
+      height: 100px;
+      object-fit: cover;
+    }
+    @keyframes moveClouds {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-66.66%); }
+    }
+    .snow-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .snow {
+      position: absolute;
+      top: -10px;
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: fall linear infinite;
+    }
+    .snow:nth-child(1) { left: 10%; animation-duration: 12s; animation-delay: 0s; }
+    .snow:nth-child(2) { left: 25%; animation-duration: 15s; animation-delay: 2s; }
+    .snow:nth-child(3) { left: 40%; animation-duration: 10s; animation-delay: 4s; }
+    .snow:nth-child(4) { left: 55%; animation-duration: 13s; animation-delay: 1s; }
+    .snow:nth-child(5) { left: 70%; animation-duration: 18s; animation-delay: 3s; }
+    .snow:nth-child(6) { left: 85%; animation-duration: 16s; animation-delay: 5s; }
+    .snow:nth-child(7) { left: 20%; animation-duration: 14s; animation-delay: 6s; }
+    .snow:nth-child(8) { left: 35%; animation-duration: 19s; animation-delay: 1s; }
+    .snow:nth-child(9) { left: 60%; animation-duration: 17s; animation-delay: 2s; }
+    .snow:nth-child(10){ left: 75%; animation-duration: 20s; animation-delay: 0s; }
+    @keyframes fall {
+      0% { transform: translateY(0); opacity: 0.8; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+    
+    .mic {
+  position: relative;
+  color: #fff;
+  width: 230px; /* increased from 200 */
+  height: 230px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mic::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 100%;
+  z-index: 2;
+  box-shadow: 0 0 15px 15px #1c084f;
+  width: 230px;  /* match new size */
+  height: 230px;
+}
+
+.mic-shadow {
+  width: 230px;  /* match new size */
+  height: 230px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 100%;
+  z-index: 1;
+  box-shadow: 5px -25px 15px 7px #823ca6, 
+              12px -5px 25px 5px #aab3d2,
+              -10px -12px 50px 5px #5acee3,
+              25px 3px 10px 5px #1b7d8f,
+              2px 1px 40px 5px #f30bf5;
+  animation: shadow-rotate 1.5s linear infinite;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes shadow-rotate {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+    .progress-bar-container {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 270px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid #ffffff33;
+      border-radius: 9px;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      z-index: 10;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background-color: #4CAF50;
+      border-radius: 9px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: right;
+      transition: width linear;
+    }
+
+    .countdown-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 0.9em;
+      font-weight: bold;
+      z-index: 11;
+    }
+    
+   .previous-round {
+  position: absolute;
+  bottom: -80px; /* Moved further down */
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(5px);
+  border-radius: 10px;
+  padding: 4px 8px;
+  color: white;
+  font-size: 1.2em;
+  z-index: 10;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: auto;
+  min-width: 120px;
+}
+
+.previous-round-label {
+  font-size: 0.7em;
+  opacity: 0.7;
+  margin-bottom: 1px;
+}
+
+.previous-round-value {
+  font-weight: bold;
+  font-size: 1.5em;
+  color: #4CAF50;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.arrow-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  animation: arrowBlink 1s infinite alternate;
+  filter: drop-shadow(0 0 2px #fff);
+}
+
+@keyframes arrowBlink {
+  from { opacity: 0.5; transform: translateY(0); }
+  to { opacity: 1; transform: translateY(-2px); }
+}
+
+#stars-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1; /* Make sure it's behind content */
+}
+
+.star {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 5px #fff, 0 0 10px #fff;
+  animation: blink 2s infinite ease-in-out;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+  </style>
+</head>
+<body>
+  <img src="https://100hp.app/lucky/assets/media/3caa6b7c2d37c3ae0bd198c86b81bb13.svg" class="logo">
+  <div class="photo-container">
+    <img src="https://100hp.app/lucky/assets/media/7a702f0aec3a535e1ba54a71c31bdfd1.webp" class="photo">
+    <img src="https://100hp.app/lucky/assets/media/314943e8bfa7203475c32ae70f70dd8a.svg" class="gif">
+  </div>
+
+  <div id="stars-container"></div>
+
+  <div class="main-display-wrapper">
+    <div class="mic">
+      <img src="https://1play.gamedev-tech.cc/lucky/assets/media/c544881eb170e73349e4c92d1706a96c.svg" class="loading-img" id="loading-img">
+      <div class="coefficient-text" id="coefficient-display">--</div>
+      <div class="mic-shadow"></div>
+    </div>
+  </div>
+  
+  <div class="progress-bar-container" id="progress-bar-container">
+    <div class="progress-fill" id="progress-fill"></div>
+    <div class="countdown-text" id="countdown-text"></div>
+  </div>
+
+  <div class="button-container">
+    <button class="fetch-button" onclick="openWebsite()">Contact (@xKingHack)</button>
+    <button class="volume-button" onclick="toggleAudio()" id="volBtn">🔇</button>
+  </div>
+  <div class="cloud-strip">
+    <img src="https://1play.gamedev-tech.cc/lucky/assets/media/86e9cddf78b8061081ecdae04d9d15e9.svg" />
+    <img src="https://1play.gamedev-tech.cc/lucky/assets/media/86e9cddf78b8061081ecdae04d9d15e9.svg" />
+    <img src="https://1play.gamedev-tech.cc/lucky/assets/media/86e9cddf78b8061081ecdae04d9d15e9.svg" />
+  </div>
+  <div class="snow-container">
+    <div class="snow"></div><div class="snow"></div><div class="snow"></div>
+    <div class="snow"></div><div class="snow"></div><div class="snow"></div>
+    <div class="snow"></div><div class="snow"></div><div class="snow"></div>
+    <div class="snow"></div>
+  </div>
+  <audio id="background-audio" src="https://1play.gamedev-tech.cc/lucky/assets/media/41e766a1f6d510e86163e3c2f43836fc.mp3" loop></audio>
+  <script>
+    function openWebsite() {
+      window.open('https://t.me/xkinghackHi1xbet', '_blank');
+    }
+
+    const getColor = (value) => {
+      if (value < 2.00) return "#3498db";
+      else if (value < 10.00) return "#944ef5";
+      else return "#ff9800";
+    };
+
+    const calculateCrashPoint = (latestValue) => {
+      let prediction;
+      if (latestValue < 2.00) {
+        prediction = (Math.random() * 1.5 + 1.05).toFixed(2);
+      } else if (latestValue <= 5.00) {
+        prediction = (Math.random() * 2.5 + 1.5).toFixed(2);
+      } else if (latestValue <= 10.00) {
+        prediction = (Math.random() * 3 + 2.0).toFixed(2);
+      } else {
+        prediction = (Math.random() * 0.75 + 1.01).toFixed(2);
+      }
+      return prediction;
+    };
+
+    const progressBarContainer = document.getElementById("progress-bar-container");
+    const progressFill = document.getElementById("progress-fill");
+    const countdownText = document.getElementById("countdown-text");
+
+    class AnimationController {
+      constructor() {
+        this.animationInterval = null;
+        this.currentAnimationFrame = null;
+        this.isAnimating = false;
+      }
+      
+      startAnimation(callback, interval) {
+        this.stopAnimation();
+        this.isAnimating = true;
+        this.animationInterval = setInterval(callback, interval);
+      }
+      
+      startFrameAnimation(callback) {
+        this.stopAnimation();
+        this.isAnimating = true;
+        
+        const animate = () => {
+          if (!this.isAnimating) return;
+          callback();
+          this.currentAnimationFrame = requestAnimationFrame(animate);
+        };
+        
+        this.currentAnimationFrame = requestAnimationFrame(animate);
+      }
+      
+      stopAnimation() {
+        if (this.animationInterval) {
+          clearInterval(this.animationInterval);
+          this.animationInterval = null;
+        }
+        if (this.currentAnimationFrame) {
+          cancelAnimationFrame(this.currentAnimationFrame);
+          this.currentAnimationFrame = null;
+        }
+        this.isAnimating = false;
+      }
+    }
+
+    const animationController = new AnimationController();
+
+    const showOutcome = (prediction) => {
+      const display = document.getElementById("coefficient-display");
+      const loading = document.getElementById("loading-img");
+
+      display.style.display = "none";
+      display.style.opacity = "0";
+      loading.style.display = "block";
+      progressBarContainer.style.opacity = "0";
+      progressBarContainer.style.visibility = "hidden";
+      progressFill.style.width = "100%";
+
+      const prePredictionDelay = 2000;
+
+      setTimeout(() => {
+        loading.style.display = "none";
+        display.style.display = "block";
+        progressBarContainer.style.opacity = "1";
+        progressBarContainer.style.visibility = "visible";
+
+        display.style.animation = 'none';
+        void display.offsetWidth;
+        display.style.animation = 'showPrediction 0.6s ease-out forwards';
+
+        const finalValue = parseFloat(prediction);
+        let currentValue = 1.00;
+
+        let totalCountdownTime;
+        if (finalValue < 2.00) {
+          totalCountdownTime = 3000;
+        } else if (finalValue < 5.00) {
+          totalCountdownTime = 4000;
+        } else if (finalValue < 10.00) {
+          totalCountdownTime = 5500;
+        } else {
+          totalCountdownTime = 7000;
+        }
+
+        let startTime = performance.now();
+        
+        const updateAnimation = () => {
+          const elapsedTime = performance.now() - startTime;
+          const remainingTime = Math.max(0, totalCountdownTime - elapsedTime);
+
+          const progressPercentage = (remainingTime / totalCountdownTime) * 100;
+          progressFill.style.width = `${progressPercentage}%`;
+
+          const seconds = Math.floor(remainingTime / 1000);
+          const milliseconds = Math.floor((remainingTime % 1000) / 10);
+          countdownText.textContent = `${seconds}.${milliseconds.toString().padStart(2, '0')}s`;
+
+          const progress = elapsedTime / totalCountdownTime;
+          if (progress <= 1) {
+              const acceleratedProgress = Math.pow(progress, 3.5);
+              currentValue = 1.00 + (finalValue - 1.00) * acceleratedProgress;
+          } else {
+              currentValue = finalValue;
+          }
+
+          const color = getColor(currentValue);
+          display.style.color = color;
+          display.style.textShadow = `0 0 5px ${color}, 0 0 2px ${color}, 0 0 40px ${color}`;
+          progressFill.style.backgroundColor = color;
+
+          if (elapsedTime >= totalCountdownTime) {
+            animationController.stopAnimation();
+            display.textContent = 'x' + finalValue.toFixed(2);
+            progressBarContainer.style.opacity = "0";
+            progressBarContainer.style.visibility = "hidden";
+          } else {
+            display.textContent = 'x' + currentValue.toFixed(2);
+          }
+        };
+
+        animationController.startFrameAnimation(updateAnimation);
+      }, prePredictionDelay);
+    };
+
+    let lastRoundId = null;
+    let previousRoundValue = null;
+
+    function updatePreviousRoundDisplay(value) {
+  const prevRoundDisplay = document.getElementById('previous-round-display');
+  if (prevRoundDisplay) {
+    const valueElement = prevRoundDisplay.querySelector('#round-value');
+    valueElement.textContent = 'x' + value.toFixed(2);
+
+    if (value < 2.00) {
+      valueElement.style.color = "#3498db";
+    } else if (value < 10.00) {
+      valueElement.style.color = "#944ef5";
+    } else {
+      valueElement.style.color = "#ff9800";
+    }
+  }
+}
+
+    const fetchAndPredict = () => {
+  const url = 'https://crash-gateway-grm-cr.100hp.app/history';
+
+  fetch(url, {
+    method: "GET",
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36",
+      "Accept": "application/json, text/plain, */*",
+      "Origin": "https://1play.gamedev-tech.cc",
+      "Referer": "https://1play.gamedev-tech.cc/",
+      "Customer-Id": "077dee8d-c923-4c02-9bee-757573662e69",
+      "Session-Id": "e9545b6e-3e17-4fc4-9097-6d025da22028"
+    }
+  })
+  .then(response => {
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    return response.json();
+  })
+  .then(data => {
+    if (data && data.length > 0) {
+      const latestRound = data[0];
+      const latestValue = Array.isArray(latestRound.finalValues) && latestRound.finalValues.length > 0
+        ? parseFloat(latestRound.finalValues[0])
+        : parseFloat(latestRound.topCoefficient); // fallback if needed
+
+      const currentRoundId = latestRound.id;
+
+      if (currentRoundId !== lastRoundId) {
+        updatePreviousRoundDisplay(latestValue); // Show most recent round
+        const prediction = calculateCrashPoint(latestValue);
+        showOutcome(prediction);
+
+        previousRoundValue = latestValue;
+        lastRoundId = currentRoundId;
+      }
+    } else {
+      showOutcome("Err");
+      console.error("API returned empty or invalid data.");
+    }
+  })
+  .catch(error => {
+    showOutcome("Err");
+    console.error('There was a problem with the fetch operation:', error);
+  });
+};
+
+const startPredictionCycle = () => {
+  if (!document.getElementById('previous-round-display')) {
+    const prevRoundDiv = document.createElement('div');
+    prevRoundDiv.className = 'previous-round';
+    prevRoundDiv.id = 'previous-round-display';
+    prevRoundDiv.innerHTML = `
+      <div class="previous-round-label">PREVIOUS ROUND</div>
+      <div class="previous-round-value">
+        <img src="leftarrow.png" class="arrow-icon">
+        <span id="round-value">--</span>
+        <img src="rightarrow.png" class="arrow-icon">
+      </div>
+    `;
+
+    // Try photo-container if it exists
+    const container = document.querySelector('.photo-container') || document.body;
+    container.appendChild(prevRoundDiv);
+  }
+
+  fetchAndPredict();
+  setInterval(fetchAndPredict, 1000);
+};
+
+// Audio control (unchanged)
+let audio = document.getElementById("background-audio");
+let isPlaying = false;
+
+function toggleAudio() {
+  const volBtn = document.getElementById("volBtn");
+  if (isPlaying) {
+    audio.pause();
+    volBtn.textContent = "🔇";
+  } else {
+    audio.play();
+    volBtn.textContent = "🔊";
+  }
+  isPlaying = !isPlaying;
+}
+
+audio.volume = 0.5;
+isPlaying = false;
+document.getElementById("volBtn").textContent = "🔇";
+
+startPredictionCycle();
+  </script>
+  
+  <script>
+  function createStars(count = 50) {
+    const container = document.getElementById("stars-container");
+
+    for (let i = 0; i < count; i++) {
+      const star = document.createElement("div");
+      star.className = "star";
+      star.style.top = `${Math.random() * 100}%`;
+      star.style.left = `${Math.random() * 100}%`;
+      star.style.animationDuration = `${1 + Math.random() * 3}s`;
+      star.style.opacity = Math.random();
+      container.appendChild(star);
+    }
+  }
+
+  createStars(); // Call when page loads
+</script>
+</body>
+</html>
